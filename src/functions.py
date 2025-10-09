@@ -162,11 +162,11 @@ def extract_title(markdown):
             return split[2:]
     raise Exception("Markdown must have a title")
 
-def set_up_public(public_path):
-    if os.path.exists(public_path):
-        shutil.rmtree(public_path)
+def set_up_docs(docs_path):
+    if os.path.exists(docs_path):
+        shutil.rmtree(docs_path)
     else:
-        os.mkdir(public_path)
+        os.mkdir(docs_path)
 
 def copy_dir(src, dst):
     entries = os.listdir(src)
@@ -180,7 +180,7 @@ def copy_dir(src, dst):
             os.makedirs(dst_path, exist_ok=True)
             copy_dir(entry_path, dst_path)
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     with open(from_path) as file:
@@ -193,6 +193,8 @@ def generate_page(from_path, template_path, dest_path):
     title = extract_title(markdown)
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", html)
+    template = template.replace('href="/', f'href="{basepath}')
+    template = template.replace('src="/', f'href="{basepath}')
 
     dest_dir = os.path.dirname(dest_path)
     os.makedirs(dest_dir, exist_ok=True)
@@ -200,13 +202,13 @@ def generate_page(from_path, template_path, dest_path):
     with open(dest_path, "w") as file:
         file.write(template)
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     os.makedirs(dest_dir_path, exist_ok=True)
 
     for entry in os.listdir(dir_path_content):
         entry_path = os.path.join(dir_path_content, entry)
         if os.path.isdir(entry_path):
-            generate_pages_recursive(entry_path, template_path, os.path.join(dest_dir_path, entry))
+            generate_pages_recursive(entry_path, template_path, os.path.join(dest_dir_path, entry), basepath)
             continue
 
         # only handle .md files
@@ -216,4 +218,4 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
         # map foo.md -> foo.html, index.md -> index.html
         name_no_ext = entry[:-3]
         dest_path = os.path.join(dest_dir_path, f"{name_no_ext}.html")
-        generate_page(entry_path, template_path, dest_path)
+        generate_page(entry_path, template_path, dest_path, basepath)

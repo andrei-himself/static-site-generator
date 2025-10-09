@@ -1,16 +1,20 @@
-from functions import generate_pages_recursive, set_up_public, copy_dir
+import sys
+from functions import generate_pages_recursive, set_up_docs, copy_dir
 
 def main():
-    public_path = "public"
+    docs_path = "docs"
     static_path = "static"
-    set_up_public(public_path)
-    copy_dir(static_path, public_path)
+    set_up_docs(docs_path)
+    copy_dir(static_path, docs_path)
 
     dir_path_content = "content"
     template_path = "template.html"
-    dest_path = "public"
+    dest_path = "docs"
 
-    generate_pages_recursive(dir_path_content, template_path, dest_path)
+    arguments = sys.argv
+    basepath = arguments[1] if len(arguments) > 1 else "/"
+
+    generate_pages_recursive(dir_path_content, template_path, dest_path, basepath)
 
 if __name__ == "__main__":
     main()
